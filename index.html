@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hamster Empire 🐹</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#10152d,#241b48,#111827);
+    color: white;
+    min-height: 100vh;
+}
+
+.game {
+    max-width: 430px;
+    margin: auto;
+    min-height: 100vh;
+    padding: 20px;
+    text-align: center;
+    background: rgba(255,255,255,0.035);
+    position: relative;
+    overflow: hidden;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ffd65a;
+}
+
+.level {
+    background: #39305d;
+    padding: 8px 14px;
+    border-radius: 20px;
+    color: #ffdc70;
+    font-size: 13px;
+}
+
+h2 {
+    font-size: 18px;
+    color: #c5c5e8;
+    margin-bottom: 12px;
+}
+
+.coins {
+    font-size: 38px;
+    font-weight: 900;
+    color: #ffdc57;
+    text-shadow: 0 0 15px #ffae00;
+}
+
+.coin-label {
+    color: #aaaacb;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.hamster-area {
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.glow {
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: radial-gradient(circle,#ffca5333,transparent 70%);
+}
+
+.hamster {
+    font-size: 160px;
+    cursor: pointer;
+    z-index: 2;
+    user-select: none;
+    filter: drop-shadow(0 10px 20px #0008);
+    transition: transform .1s;
+}
+
+.hamster:active {
+    transform: scale(.88);
+}
+
+.energy-box {
+    background: #292744;
+    padding: 15px;
+    border-radius: 15px;
+    margin: 15px 0;
+    text-align: left;
+}
+
+.energy-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.energy-bar {
+    background: #17172c;
+    height: 10px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.energy-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,#39e5a3,#b7ff67);
+    transition: width .2s;
+}
+
+.click-info {
+    color: #aaa;
+    font-size: 13px;
+    margin: 15px 0;
+}
+
+.shop {
+    margin-top: 20px;
+    text-align: left;
+}
+
+.shop h2 {
+    color: #ffd65a;
+    margin-bottom: 15px;
+}
+
+.upgrade {
+    background: linear-gradient(110deg,#302c53,#1e2544);
+    border: 1px solid #514775;
+    padding: 15px;
+    border-radius: 13px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.upgrade-info {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.upgrade-icon {
+    font-size: 30px;
+}
+
+.upgrade-name {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.upgrade-desc {
+    color: #aaa;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.buy {
+    background: linear-gradient(135deg,#ffbd35,#ff8b22);
+    border: none;
+    color: #25162b;
+    font-weight: bold;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.buy:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.nav {
+    display: flex;
+    justify-content: space-around;
+    background: #24213e;
+    border-radius: 15px;
+    padding: 15px 5px;
+    margin-top: 20px;
+}
+
+.nav div {
+    font-size: 12px;
+    color: #d5d0ef;
+}
+
+.nav span {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.floating {
+    position: absolute;
+    color: #ffdf54;
+    font-weight: 900;
+    font-size: 25px;
+    pointer-events: none;
+    animation: floatUp .8s forwards;
+    z-index: 5;
+}
+
+@keyframes floatUp {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-100px); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div class="header">
+        <div class="logo">🐹 HAMSTER EMPIRE</div>
+        <div class="level">⭐ LEVEL <span id="level">1</span></div>
+    </div>
+
+    <h2>Your hamster fortune</h2>
+
+    <div class="coins" id="coins">0</div>
+    <div class="coin-label">🪙 TOTAL GOLD COINS</div>
+
+    <div class="hamster-area" id="hamsterArea">
+        <div class="glow"></div>
+        <div class="hamster" id="hamster">🐹</div>
+    </div>
+
+    <div class="click-info">👆 Tap your hamster to earn coins!</div>
+
+    <div class="energy-box">
+        <div class="energy-top">
+            <span>⚡ ENERGY</span>
+            <span id="energyText">1000 / 1000</span>
+        </div>
+        <div class="energy-bar">
+            <div class="energy-fill" id="energyFill"></div>
+        </div>
+    </div>
+
+    <div class="shop">
+        <h2>🛒 UPGRADE SHOP</h2>
+
+        <div class="upgrade">
+            <div class="upgrade-info">
+                <div class="upgrade-icon">💪</div>
+                <div>
+                    <div class="upgrade-name">Strong Fingers</div>
+                    <div class="upgrade-desc">More coins per tap</div>
+                </div>
+            </div>
+            <button class="buy" id="tapBuy" onclick="buyTap()">
+                🪙 100
+            </button>
+        </div>
+
+        <div class="upgrade">
+            <div class="upgrade-info">
+                <div class="upgrade-icon">🏭</div>
+                <div>
+                    <div class="upgrade-name">Coin Factory</div>
+                    <div class="upgrade-desc">Earn coins automatically</div>
+                </div>
+            </div>
+            <button class="buy" id="autoBuy" onclick="buyAuto()">
+                🪙 250
+            </button>
+        </div>
+
+        <div class="upgrade">
+            <div class="upgrade-info">
+                <div class="upgrade-icon">⚡</div>
+                <div>
+                    <div class="upgrade-name">Energy Boost</div>
+                    <div class="upgrade-desc">Increase maximum energy</div>
+                </div>
+            </div>
+            <button class="buy" id="energyBuy" onclick="buyEnergy()">
+                🪙 150
+            </button>
+        </div>
+    </div>
+
+    <div class="nav">
+        <div><span>🏠</span>Home</div>
+        <div><span>📈</span>Earn</div>
+        <div><span>🎁</span>Rewards</div>
+        <div><span>👤</span>Profile</div>
+    </div>
+
+</div>
+
+<script>
+let coins = 0;
+let energy = 1000;
+let maxEnergy = 1000;
+let tapPower = 1;
+let autoPower = 0;
+
+let tapCost = 100;
+let autoCost = 250;
+let energyCost = 150;
+
+const hamster = document.getElementById("hamster");
+
+function updateUI() {
+    document.getElementById("coins").textContent =
+        Math.floor(coins).toLocaleString();
+
+    document.getElementById("energyText").textContent =
+        energy + " / " + maxEnergy;
+
+    document.getElementById("energyFill").style.width =
+        (energy / maxEnergy * 100) + "%";
+
+    document.getElementById("level").textContent =
+        Math.floor(coins / 1000) + 1;
+
+    document.getElementById("tapBuy").textContent =
+        "🪙 " + tapCost;
+
+    document.getElementById("autoBuy").textContent =
+        "🪙 " + autoCost;
+
+    document.getElementById("energyBuy").textContent =
+        "🪙 " + energyCost;
+
+    document.getElementById("tapBuy").disabled = coins < tapCost;
+    document.getElementById("autoBuy").disabled = coins < autoCost;
+    document.getElementById("energyBuy").disabled = coins < energyCost;
+}
+
+hamster.addEventListener("click", function(e) {
+    if (energy < 1) return;
+
+    coins += tapPower;
+    energy--;
+
+    hamster.style.transform = "scale(.88)";
+    setTimeout(() => hamster.style.transform = "scale(1)", 100);
+
+    const floating = document.createElement("div");
+    floating.className = "floating";
+    floating.textContent = "+" + tapPower;
+
+    const rect = document.getElementById("hamsterArea")
+        .getBoundingClientRect();
+
+    floating.style.left = (e.clientX - rect.left) + "px";
+    floating.style.top = (e.clientY - rect.top) + "px";
+
+    document.getElementById("hamsterArea").appendChild(floating);
+
+    setTimeout(() => floating.remove(), 800);
+
+    updateUI();
+});
+
+function buyTap() {
+    if (coins < tapCost) return;
+    coins -= tapCost;
+    tapPower++;
+    tapCost = Math.floor(tapCost * 1.7);
+    updateUI();
+}
+
+function buyAuto() {
+    if (coins < autoCost) return;
+    coins -= autoCost;
+    autoPower++;
+    autoCost = Math.floor(autoCost * 1.8);
+    updateUI();
+}
+
+function buyEnergy() {
+    if (coins < energyCost) return;
+    coins -= energyCost;
+    maxEnergy += 500;
+    energy = maxEnergy;
+    energyCost = Math.floor(energyCost * 1.7);
+    updateUI();
+}
+
+// Automatic coin generation
+setInterval(() => {
+    coins += autoPower;
+    updateUI();
+}, 1000);
+
+// Energy regeneration
+setInterval(() => {
+    if (energy < maxEnergy) {
+        energy = Math.min(maxEnergy, energy + 5);
+        updateUI();
+    }
+}, 1000);
+
+updateUI();
+</script>
+
+</body>
+</html>
